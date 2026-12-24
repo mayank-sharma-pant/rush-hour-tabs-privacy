@@ -67,7 +67,9 @@ code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em
 <li><strong>Transient pending-close queue (<code>rht_pending_close_v1</code>)</strong> — temporarily holds numeric tab IDs, reason, label, and expiry timestamp during the 8-second Undo window so Undo works across popup/full-view reloads. Removed automatically when undone, committed, or expired.</li>
 <li><strong>Local Commuter Logbook (<code>rht_logbook_v1</code>)</strong> — anonymous daily min/max tab counts (up to the last 14 days for the 7-day chart), all-time peak count, total tabs seen off (counted only on actual close commit), total tabs tucked in, brake pulls, your chosen comfort limit, and unlocked station stamps.</li>
 <li><strong>Luggage check state (<code>rht_luggage_v1</code>)</strong> — only if you turn Luggage check on: how many low-memory readings came in a row, and when the last warning was shown. Memory readings themselves are not saved.</li>
+<li><strong>Comfort limit review (<code>rht_comfort_stop_v1</code>)</strong> — whether your tab count has gone over your comfort limit since the last review, and when Last Stop last opened by itself, so it opens once and does not nag.</li>
 </ol>
+<p>The <code>"sidePanel"</code> permission lets the extension show its own coach page in Chrome's side panel. It gives no access to the pages you visit.</p>
 <p>Removing the extension from Chrome deletes all of it.</p>
 <h2>Optional: Luggage check</h2>
 <p>Luggage check is off until you turn it on. When you do, Chrome asks you to approve notifications, and the extension also gains two permissions that Chrome does not prompt about: <code>"system.memory"</code> and <code>"alarms"</code>.</p>
@@ -75,6 +77,8 @@ code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em
 <h2>Actions taken only on your click</h2>
 <ul>
 <li><strong>Mute / Unmute</strong> toggles <code>chrome.tabs.update(id, { muted })</code> for the tab you click.</li>
+<li><strong>Pin / Unpin</strong> toggles <code>chrome.tabs.update(id, { pinned })</code> for the tab you click.</li>
+<li><strong>Change car</strong> calls <code>chrome.tabs.move</code> to put the tab you click in the window you pick, without reading what is in it.</li>
 <li><strong>Tuck in sleepy tabs</strong> calls <code>chrome.tabs.discard(id)</code> to free RAM without closing tabs, skipping active, pinned, audible, and already-discarded tabs.</li>
 <li><strong>See them off / Let them nap</strong>, the buttons on a Luggage check notification, do the same two things for the one tab it suggested: close it after 8 seconds with Undo, or put it to sleep.</li>
 <li><strong>Get off here / Last Stop</strong> waits 8 seconds before calling <code>chrome.tabs.remove</code> so you can always click Undo.</li>
