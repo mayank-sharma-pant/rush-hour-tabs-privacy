@@ -45,7 +45,7 @@ code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em
 <img class="coach" src="coach.webp" width="1600" height="548" fetchpriority="high" alt="A nearly empty train coach: one passenger standing, one asleep across the seats, and a cat on the bench.">
 <p class="board">Your tabs ride in a private coach. We never ask who they are.</p>
 <main>
-<p class="updated">Last updated: 24 December 2026</p>
+<p class="updated">Last updated: 26 December 2026</p>
 <p>Rush Hour Tabs is designed so your browsing stays yours.</p>
 <h2>What we do NOT collect</h2>
 <ul>
@@ -56,7 +56,7 @@ code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em
 <li>We do <strong>not</strong> know how much memory any single tab uses. Chrome does not share that with extensions.</li>
 </ul>
 <h2>What stays on your device</h2>
-<p>Rush Hour Tabs reads only anonymous tab state flags provided by Chrome without sensitive permissions: how many tabs are open, window and tab-group IDs, whether a tab is active, pinned, playing audio, muted, or discarded, and when it was last accessed.</p>
+<p>Rush Hour Tabs reads only anonymous tab state flags provided by Chrome without sensitive permissions: how many tabs are open, window and tab-group IDs, whether a tab is active, pinned, playing audio, muted, or discarded, its place in the tab strip, the ID number of the tab it was opened from, and when it was last accessed. The IDs are numbers Chrome makes up. They do not say what a tab is showing.</p>
 <p>The <code>"storage"</code> permission stores only the following local items inside <code>chrome.storage.local</code> (never synced, never uploaded):</p>
 <ol>
 <li><strong>Fallback <code>lastAccessed</code> timestamps (<code>rht_last_accessed_v1</code>)</strong> — numeric epoch times keyed by tab ID, used when Chrome does not provide <code>tab.lastAccessed</code>. Closed tab IDs are pruned automatically.</li>
@@ -67,7 +67,14 @@ code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em
 <li><strong>Transient pending-close queue (<code>rht_pending_close_v1</code>)</strong> — temporarily holds numeric tab IDs, reason, label, and expiry timestamp during the 8-second Undo window so Undo works across popup/full-view reloads. Removed automatically when undone, committed, or expired.</li>
 <li><strong>Local Commuter Logbook (<code>rht_logbook_v1</code>)</strong> — anonymous daily min/max tab counts (up to the last 14 days for the 7-day chart), all-time peak count, total tabs seen off (counted only on actual close commit), total tabs tucked in, brake pulls, your chosen comfort limit, and unlocked station stamps.</li>
 <li><strong>Luggage check state (<code>rht_luggage_v1</code>)</strong> — only if you turn Luggage check on: how many low-memory readings came in a row, and when the last warning was shown. Memory readings themselves are not saved.</li>
-<li><strong>Comfort limit review (<code>rht_comfort_stop_v1</code>)</strong> — whether your tab count has gone over your comfort limit since the last review, and when Last Stop last opened by itself, so it opens once and does not nag.</li>
+<li><strong>Comfort limit review (<code>rht_comfort_stop_v1</code>)</strong> — whether your tab count has gone over your comfort limit since the last review, when Last Stop last opened by itself, and until when you asked it to wait, so it opens once and does not nag.</li>
+<li><strong>Daily traffic (<code>rht_traffic_v1</code>)</strong> — for each of the last 14 days, three totals: how many tabs opened, how many closed, and how many times you switched tabs. It does not record which tabs or at what time.</li>
+</ol>
+<p>Three more items are held in memory by <code>chrome.storage.session</code>, which Chrome clears when you close the browser:</p>
+<ol>
+<li><strong>Travel companions (<code>rht_openers_v1</code>)</strong> — pairs of tab ID numbers saying which tab was opened from which, so a ticket can show who came aboard together. Pairs no open tab needs are removed.</li>
+<li><strong>Quiet coach list (<code>rht_quieted_v1</code>)</strong> — the ID numbers of the tabs Quiet coach muted, so Sound back brings back only those.</li>
+<li><strong>Session start (<code>rht_started_v1</code>)</strong> — when this browser session began, so tabs Chrome restores at start-up are not counted as new.</li>
 </ol>
 <p>The <code>"sidePanel"</code> permission lets the extension show its own coach page in Chrome's side panel. It gives no access to the pages you visit.</p>
 <p>Removing the extension from Chrome deletes all of it.</p>
@@ -79,6 +86,8 @@ code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em
 <li><strong>Mute / Unmute</strong> toggles <code>chrome.tabs.update(id, { muted })</code> for the tab you click.</li>
 <li><strong>Pin / Unpin</strong> toggles <code>chrome.tabs.update(id, { pinned })</code> for the tab you click.</li>
 <li><strong>Change car</strong> calls <code>chrome.tabs.move</code> to put the tab you click in the window you pick, without reading what is in it.</li>
+<li><strong>Seat together</strong> calls <code>chrome.tabs.group</code> to put a tab and its companions from the same window into one tab group. Pinned tabs are left out.</li>
+<li><strong>Quiet coach / Sound back</strong> mutes every tab playing sound, and later unmutes only the ones it muted.</li>
 <li><strong>Tuck in sleepy tabs</strong> calls <code>chrome.tabs.discard(id)</code> to free RAM without closing tabs, skipping active, pinned, audible, and already-discarded tabs.</li>
 <li><strong>See them off / Let them nap</strong>, the buttons on a Luggage check notification, do the same two things for the one tab it suggested: close it after 8 seconds with Undo, or put it to sleep.</li>
 <li><strong>Get off here / Last Stop</strong> waits 8 seconds before calling <code>chrome.tabs.remove</code> so you can always click Undo.</li>
